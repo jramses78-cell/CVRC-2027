@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Campeonato Navidad · CVRC</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+header{background:#b91c1c;color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:clamp(28px,6vw,44px)}header p{margin:6px 0 0;font-size:18px}
+main{max-width:960px;margin:auto;padding:16px}
+section{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}
+h2{margin-top:0;color:#b91c1c;font-size:26px}h3{font-size:21px;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:9px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
+th{background:#f9fafb}.pts{font-weight:800;text-align:right}td.pts,th:last-child{text-align:right}
+.card{border-left:6px solid #b91c1c;padding:10px 14px;margin:10px 0;background:#fafafa;border-radius:8px}
+a{color:#b91c1c;font-weight:700}.empty{color:#6b7280}
+@media(max-width:640px){table{font-size:15px}th:nth-child(3),td:nth-child(3){display:none}}
+</style></head><body>
+<header><h1>Mini Campeonato Navidad</h1><p>Base del Campeonato Virtual de Rallyes de Cantabria · SIMGAL</p></header>
+<main>
+<section><h2>Calendario</h2><div id="cal"></div></section>
+<section><h2>Clasificaciones</h2><div id="copas"></div></section>
+<section><h2>Resultados por test</h2><div id="res"></div></section>
+<section><h2>Reglamento</h2>
+<p>Puntuación por test: 30, 25, 21, 18, 16, 14, 12, 10… tanto en la general como dentro de cada copa.</p>
+<p><strong>Cambios de copa:</strong> se permite 1 cambio de copa avisando a la organización. El cambio de coche dentro de la misma copa es libre. Quien cambie sin avisar, o por segunda vez de copa, solo participará en la general, quedando expulsado de las copas.</p>
+<p>SuperRally Default 150 %. Lo que marque RallySimFans es lo válido, sin corrección manual.</p></section>
+</main>
+<script>
+const COPAS=[
+["tierruca","Trofeo La Tierruca (General Absoluta)"],
+["santander","Ciudad de Santander (División 1)"],
+["torrelavega","Ciudad de Torrelavega (División 2)"],
+["picos","Picos de Europa (Delantera)"],
+["fuente-de","Fuente Dé (Junior)"],
+["soplao","Cueva de El Soplao (Propulsión RGT)"],
+["altamira","Cueva de Altamira (Históricos A)"],
+["monte-castillo","Cuevas del Monte Castillo (Históricos B)"]];
+const TESTS=[
+{key:"navidad",name:"Test Navidad 2026 Jramses",dates:"24–30 dic 2026 · cerrado",url:"https://rallysimfans.hu/rbr/rally_online.php?centerbox=rally_list_details.php&rally_id=107509"},
+{key:"ano-nuevo",name:"Test Recibamos al 2027",dates:"31 dic 2026 – 4 ene 2027",url:"https://rallysimfans.hu/rbr/rally_online.php?centerbox=rally_list_details.php&rally_id=107670"},
+{key:"reyes",name:"Test Reyes",dates:"5–10 ene 2027 · por crear",url:""}];
+// Editar aquí tras cada test: position, driver, car, copa, time
+const RESULTS=[
+{test:"navidad",position:1,driver:"Víctor Mariño",car:"Ford Fiesta Rally2",copa:"santander",time:"32:56.932"},
+{test:"navidad",position:2,driver:"Valentin Thonnard",car:"Citroen DS3 R3-MAX",copa:"torrelavega",time:"33:26.777"},
+{test:"navidad",position:3,driver:"Arild Jonsson Sandin",car:"Skoda Fabia RS Rally2",copa:"santander",time:"34:59.355"},
+{test:"navidad",position:4,driver:"Isaac Manso",car:"Hyundai i20 N Rally2",copa:"santander",time:"36:38.020"},
+{test:"navidad",position:5,driver:"Óscar Clavero",car:"Porsche 911 GT3 RS RGT",copa:"soplao",time:"38:27.307"},
+{test:"navidad",position:6,driver:"Héctor Pérez",car:"Renault Clio Rally5",copa:"fuente-de",time:"40:59.254"},
+{test:"navidad",position:7,driver:"imen tack",car:"Mitsubishi Lancer Evo IX R4",copa:"torrelavega",time:"42:01.512"},
+{test:"navidad",position:8,driver:"Ramsés Velasco",car:"Fiat 131 Abarth Grp4",copa:"altamira",time:"42:14.143"}];
+const PTS=[30,25,21,18,16,14,12,10,8,6,4,2,1];
+const copaName=k=>(COPAS.find(c=>c[0]===k)||[])[1]||k;
+document.getElementById('cal').innerHTML=TESTS.map(t=>{
+ const n=RESULTS.filter(r=>r.test===t.key).length;
+ return `<div class="card"><strong>${t.name}</strong><br>${t.dates}${n?` · ${n} resultados cargados`:''}${t.url?`<br><a href="${t.url}">Ver en RallySimFans</a>`:''}</div>`}).join('');
+function standings(copa){
+ const map={};
+ TESTS.forEach(t=>{
+  let rows=RESULTS.filter(r=>r.test===t.key&&(copa==='tierruca'||r.copa===copa||(copa==='picos'&&r.copa==='fuente-de'))).sort((a,b)=>a.position-b.position);
+  rows.forEach((r,i)=>{map[r.driver]=map[r.driver]||{driver:r.driver,car:r.car,pts:0};map[r.driver].pts+=PTS[i]||0;map[r.driver].car=r.car;});
+ });
+ return Object.values(map).sort((a,b)=>b.pts-a.pts);
+}
+document.getElementById('copas').innerHTML=COPAS.map(([k,name])=>{
+ const rows=standings(k);
+ if(!rows.length)return `<h3>${name}</h3><p class="empty">Sin clasificados todavía.</p>`;
+ return `<h3>${name}</h3><table><tr><th>#</th><th>Piloto</th><th>Coche</th><th>Puntos</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.driver}</td><td>${r.car}</td><td class="pts">${r.pts}</td></tr>`).join('')}</table>`;
+}).join('');
+document.getElementById('res').innerHTML=TESTS.map(t=>{
+ const rows=RESULTS.filter(r=>r.test===t.key).sort((a,b)=>a.position-b.position);
+ if(!rows.length)return `<h3>${t.name}</h3><p class="empty">Sin resultados todavía.</p>`;
+ return `<h3>${t.name}</h3><table><tr><th>#</th><th>Piloto</th><th>Coche · Copa</th><th>Tiempo</th></tr>${rows.map(r=>`<tr><td>${r.position}</td><td>${r.driver}</td><td>${r.car}<br><small>${copaName(r.copa)}</small></td><td class="pts">${r.time}</td></tr>`).join('')}</table>`;
+}).join('');
+</script></body></html>
